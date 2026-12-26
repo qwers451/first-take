@@ -1,0 +1,12 @@
+.godot/
+.import/
+build/
+dist/
+export_credentials.cfg
+*.blend[0-9]*
+*.tmp
+.DS_Store
+.env
+.env.*
+.vscode/
+.idea/
