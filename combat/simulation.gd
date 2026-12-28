@@ -3,7 +3,7 @@ extends RefCounted
 # Distances in metres on the XZ plane. Each tick lasts 0.1 seconds.
 const ACTIONS = ["sword", "shot", "stab", "throw", "mug", "chair"]
 const TABLE = Vector2(-1.95, 1.85)
-const CHAIR = Vector2(1.3, 2.25)
+const CHAIR = Vector2(1.4, 2.25)
 const DEFAULTS = {
 	"sword": 6, "shot": 8, "stab": 4, "throw": 7, "mug": 3, "chair": 4,
 	"windup": 7, "aim": 12, "mug_stun": 15, "chair_stun": 10,
@@ -23,7 +23,7 @@ func initial() -> Dictionary:
 		"shot": true, "knife": true, "mug": true, "chair": true,
 		"outcome": "", "cause": "", "killer": -1,
 	}
-	for pos in [Vector2(-0.5, 0.12), Vector2(-3.5, -2.8), Vector2(3.3, -2.6)]:
+	for pos in [Vector2(-0.18, 0.075), Vector2(-4.1, -2.35), Vector2(3.3, -2.6)]:
 		state.enemies.append({
 			"pos": pos, "alive": true, "stun": 0, "left": 0, "total": 0,
 			"phase": "", "windup": settings.aim if state.enemies.size() == SHOOTER else settings.windup,

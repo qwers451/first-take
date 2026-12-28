@@ -114,4 +114,12 @@ func _clearance() -> bool:
 		var a: Vector2 = frame.enemies[0].pos
 		_check(frame.hero.distance_to(a) > 0.65, "Opening charge to B should pass clear of A")
 		_check(not table.grow(0.3).has_point(a), "A should clear the table")
+	var setup := _plan([["shot", 2], ["mug", 0], ["chair", 0]])
+	var charge := sim.step(setup, "sword", 1)
+	var nearest := INF
+	for frame in charge:
+		nearest = minf(nearest, frame.hero.distance_to(frame.enemies[0].pos))
+	_check(nearest > 0.65, "Delayed charge to B passes too close to A (%.2f m)" % nearest)
+	var finish: Dictionary = sim.step(charge.back(), "sword", 0).back()
+	_check(finish.outcome == "win", "Delayed charge should allow finishing A")
 	return true
