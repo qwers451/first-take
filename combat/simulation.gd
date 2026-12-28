@@ -7,8 +7,8 @@ const CHAIR = Vector2(1.4, 2.25)
 const DEFAULTS = {
 	"sword": 6, "shot": 8, "stab": 4, "throw": 7, "mug": 3, "chair": 4,
 	"windup": 7, "aim": 12, "mug_stun": 15, "chair_stun": 10,
+	"speed": 50, "advance": 20, "pursuit": 18, "rush": 30, # cm per tick
 }
-const HERO_SPEED = 0.5
 const HERO_REACH = 1.25
 const ENEMY_REACH = 1.15
 const SHOOTER = 2
@@ -65,9 +65,9 @@ func reason(state: Dictionary, action: String, target: int) -> String:
 
 func _speed(state: Dictionary, index: int) -> float:
 	if index == 0:
-		return 0.2
+		return settings.advance * 0.01
 	if index == 1:
-		return 0.18 if state.enemies[SHOOTER].alive else 0.3
+		return settings.pursuit * 0.01 if state.enemies[SHOOTER].alive else settings.rush * 0.01
 	return 0.0
 
 
@@ -81,7 +81,7 @@ func duration(state: Dictionary, action: String, target: int) -> int:
 		var gap: float = state.hero.distance_to(foe.pos) - HERO_REACH
 		var closing := 0
 		while gap > EPSILON:
-			gap -= HERO_SPEED
+			gap -= settings.speed * 0.01
 			if closing >= foe.stun:
 				gap -= _speed(state, target)
 			closing += 1
@@ -100,7 +100,7 @@ func step(state: Dictionary, action: String, target: int) -> Array:
 		if i < ticks - settings[action]:
 			var pos: Vector2 = state.enemies[target].pos
 			var gap: float = state.hero.distance_to(pos) - HERO_REACH
-			state.hero = state.hero.move_toward(pos, minf(HERO_SPEED, gap))
+			state.hero = state.hero.move_toward(pos, minf(settings.speed * 0.01, gap))
 		_advance_enemies(state)
 		# Resolve hero impact first. Another foe can still kill on the same tick.
 		if i == ticks - 1:
