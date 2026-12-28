@@ -94,4 +94,15 @@ func _exercise() -> bool:
 	_check(game.sim.duration(game.current(),"sword",2)>baseline,"Travel time depends on speed")
 	game.dispatch("defaults")
 	_check(game.sim.settings.sword==6,"Reset parameters")
+	press(KEY_LEFT)
+	press(KEY_2)
+	press(KEY_1)
+	game.dispatch("edit",1)
+	var heading: float = game.arena.hero.rotation.y
+	_check(game.arena.pistol.visible,"Preview preserves last weapon")
+	press(KEY_SPACE)
+	for tick in 8:
+		press(KEY_PERIOD)
+	_check(game.frame==8 and game.arena.pistol.visible,"Weapon at shot boundary")
+	_check(is_equal_approx(game.arena.hero.rotation.y,heading),"Pose matches replay")
 	return true

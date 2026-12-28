@@ -40,10 +40,15 @@ func editing() -> bool:
 
 func active() -> int:
 	if playing or ended:
-		for i in spans.size():
-			if frame <= spans[i].end:
-				return i
+		return _frame_step()
 	return cursor
+
+func _frame_step() -> int:
+	# A boundary belongs to the finishing attack, even while editing the next one.
+	for i in spans.size():
+		if frame <= spans[i].end:
+			return i
+	return -1
 
 func rebuild() -> void:
 	playing = false
@@ -83,10 +88,10 @@ func cycle_target(dir: int) -> void:
 			break
 
 func refresh() -> void:
-	var i := active()
+	var i := _frame_step() if frame > 0 or playing else -1
 	var aim := target
 	var motion := 0.0
-	if (playing or ended) and i < spans.size():
+	if i >= 0:
 		aim = plan[i].id
 		motion = sin(PI*(frame-spans[i].start)/maxf(1,spans[i].end-spans[i].start))
 	displayed = current()
@@ -98,7 +103,7 @@ func refresh() -> void:
 		for j in 3:
 			var e: Dictionary = displayed.enemies[j]
 			e.pos = e.pos.lerp(frames[frame+1].enemies[j].pos,alpha)
-	var weapon: String = plan[i].key if playing and i<plan.size() else "sword"
+	var weapon: String = plan[i].key if i>=0 else Rules.ACTIONS[action]
 	arena.show_state(displayed,aim,not playing and not ended,motion,weapon)
 	hud.queue_redraw()
 
@@ -216,7 +221,9 @@ func _input(event: InputEvent) -> void:
 		elif modal=="" and not playing and not ended:
 			var hover = hud.pick(event.position)
 			if not hover.is_empty() and hover[0]=="action":
-				action = hover[1]
+				if action != hover[1]:
+					action = hover[1]
+					refresh()
 		hud.queue_redraw()
 	elif event is InputEventMouseButton and event.pressed:
 		hud.pointer = event.position
