@@ -184,7 +184,7 @@ func _field() -> void:
 
 func _progress(e: Dictionary) -> float:
 	if e.stun>0:
-		return clampf(e.stun/float(maxi(controller.sim.settings.mug_stun,controller.sim.settings.chair_stun)),0,1)
+		return e.stun/float(e.stun_total)
 	return clampf(1-float(e.left)/maxi(1,e.total),0,1)
 
 func _ring(p: Vector2, col: Color, radius: float) -> void:

@@ -263,7 +263,7 @@ func show_state(state: Dictionary, target: int, preview: bool, motion: float, we
 		var e: Dictionary = state.enemies[i]
 		var lean := -0.42 if e.stun > 0 else (-0.17 if e.phase.begins_with("Сближ") else 0.0)
 		var raise_arm: float = -0.65 if e.stun>0 else 0.32 if i==2 else 1.1*(1.0-float(e.left)/e.total)
-		_pose(sentries[i], e.pos, state.hero, not e.alive, lean, raise_arm)
+		_pose(sentries[i], e.pos, state.hero if e.alive else e.fall_target, not e.alive, lean, raise_arm)
 	chair.visible = state.chair
 	knife.visible = state.knife
 	mug.visible = state.mug

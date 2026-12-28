@@ -7,7 +7,7 @@ var failures := 0
 
 func _initialize() -> void:
 	# A script error inside a test also counts as failure (no true return).
-	for test in [_openings, _wins, _resources, _frames, _timing, _clearance]:
+	for test in [_openings, _wins, _resources, _frames, _timing, _stacked_stun, _fallen_pose, _clearance]:
 		if not test.call():
 			failures += 1
 	if failures == 0:
@@ -105,6 +105,23 @@ func _timing() -> bool:
 	var other: Dictionary = tuned.step(tuned.initial(), "shot", 0).back()
 	_check(other.killer == 2 and not other.enemies[0].alive, "Other foes still strike on ties")
 	_check(sim.initial().enemies[2].left == 12, "Settings are per simulation")
+	return true
+
+
+func _stacked_stun() -> bool:
+	var stacked := _plan([["mug", 0], ["chair", 0]])
+	var foe: Dictionary = stacked.enemies[0]
+	_check(foe.stun == 21 and foe.stun_total == 21, "Chair adds to remaining mug stun")
+	var next: Dictionary = sim.step(stacked, "shot", 2).front().enemies[0]
+	_check(next.stun == 20 and next.stun_total == 21, "Stacked stun drains from the first tick")
+	return true
+
+
+func _fallen_pose() -> bool:
+	var shot := _plan([["shot", 2]])
+	var moved: Dictionary = sim.step(shot, "sword", 1).front()
+	_check(moved.hero != shot.hero, "Hero moved after the shot")
+	_check(moved.enemies[2].fall_target == shot.hero, "Fallen shooter faces the hero's impact position")
 	return true
 
 

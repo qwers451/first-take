@@ -25,7 +25,7 @@ func initial() -> Dictionary:
 	}
 	for pos in [Vector2(-0.18, 0.075), Vector2(-4.1, -2.35), Vector2(3.3, -2.6)]:
 		state.enemies.append({
-			"pos": pos, "alive": true, "stun": 0, "left": 0, "total": 0,
+			"pos": pos, "alive": true, "stun": 0, "stun_total": 0, "left": 0, "total": 0,
 			"phase": "", "windup": settings.aim if state.enemies.size() == SHOOTER else settings.windup,
 		})
 	_update_threats(state)
@@ -104,7 +104,7 @@ func step(state: Dictionary, action: String, target: int) -> Array:
 		_advance_enemies(state)
 		# Resolve hero impact first. Another foe can still kill on the same tick.
 		if i == ticks - 1:
-			_impact(state.enemies[target], action, target)
+			_impact(state, action, target)
 		_update_threats(state)
 		frames.append(state)
 		if state.outcome != "":
@@ -128,12 +128,15 @@ func _advance_enemies(state: Dictionary) -> void:
 			foe.windup -= 1
 
 
-func _impact(foe: Dictionary, action: String, index: int) -> void:
+func _impact(state: Dictionary, action: String, index: int) -> void:
+	var foe: Dictionary = state.enemies[index]
 	if action in ["mug", "chair"]:
 		foe.stun += settings[action + "_stun"]
+		foe.stun_total = foe.stun
 		foe.windup = settings.aim if index == SHOOTER else settings.windup
 	else:
 		foe.alive = false
+		foe.fall_target = state.hero
 		foe.stun = 0
 
 
